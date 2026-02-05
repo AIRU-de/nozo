@@ -911,106 +911,96 @@ appendImages();
 appendImages();
 
 
-
 // Step3
+const frontImg = document.getElementById('frontImg');
+const backImg  = document.getElementById('backImg');
 
-const frontImg=document.getElementById('frontImg');
+let scaleStep = 0;
+let canvas = document.createElement('canvas');
+let ctx = canvas.getContext('2d');
+let canvasReady = false;
 
-const backImg=document.getElementById('backImg');
+function getNaturalXYForObjectFitCover(imgEl, clientX, clientY) {
+  const rect = imgEl.getBoundingClientRect();
+  const nx = imgEl.naturalWidth;
+  const ny = imgEl.naturalHeight;
 
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
 
+  const scale = Math.max(rect.width / nx, rect.height / ny);
+  const drawnW = nx * scale;
+  const drawnH = ny * scale;
 
-document.getElementById('step3').addEventListener('mousemove', e=>{
+  const offsetX = (drawnW - rect.width) / 2;
+  const offsetY = (drawnH - rect.height) / 2;
 
-const x = (e.clientX / window.innerWidth - 0.5) * 10;
+  const x = (px + offsetX) / scale;
+  const y = (py + offsetY) / scale;
 
-const y = (e.clientY / window.innerHeight - 0.5) * 10;
+  return {
+    x: Math.max(0, Math.min(nx - 1, x)),
+    y: Math.max(0, Math.min(ny - 1, y)),
+  };
+}
 
+function prepareCanvas(img){
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  canvasReady = true;
+}
 
-
-backImg.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
-
-});
-
-
-
-let scaleStep=0;
-
-let canvas=document.createElement('canvas');
-
-let ctx=canvas.getContext('2d');
-
-function prepareCanvas(img){ canvas.width=img.naturalWidth; canvas.height=img.naturalHeight; ctx.drawImage(img,0,0,canvas.width,canvas.height); }
-
-
-
-async function openPeek(frontSrc, item){
+function openPeek(frontSrc, item){
   const backSrc = backImages[Math.floor(Math.random()*backImages.length)];
-
   item.classList.add('transitioning');
 
-  // クリック直後に step3 に行かず、画像の decode を待つ（canvas更新を確実にする）
-  backImg.src = backSrc;
-
-  // いったん onload を外す（前回のハンドラが残ってると事故る）
-  frontImg.onload = null;
-  frontImg.onerror = null;
-
-  // 画像差し替え
-  frontImg.src = frontSrc;
-
-  try {
-    // ここが重要：キャッシュでも確実に「読み込み完了」を待てる
-    if (frontImg.decode) await frontImg.decode();
-    // decode が無い環境用フォールバック
-    if (!frontImg.naturalWidth) await new Promise(res => frontImg.onload = res);
-  } catch(e) {
-    // decode失敗しても進める（canvas判定は効かない可能性はある）
-  }
-
-  // ✅ 必ず canvas を更新
-  prepareCanvas(frontImg);
-
-  // 画面遷移
   setTimeout(()=>{
+    backImg.src = backSrc;
+    frontImg.src = frontSrc;
+
+    canvasReady = false;
+    frontImg.onload = () => prepareCanvas(frontImg);
+
     scaleStep = 0;
     showStep(3);
 
+    frontImg.style.transition = 'transform 0.3s';
+    frontImg.style.transformOrigin = '50% 50%';
     frontImg.style.transform = 'scale(1.05)';
     backImg.style.filter = 'blur(18px)';
 
     item.classList.remove('transitioning');
-  }, 150);
+  }, 350);
 }
 
+// ★ clickイベントはここ（定義の後）
+frontImg.addEventListener('click', (e) => {
+  if (!canvasReady) return;
 
+  const { x, y } = getNaturalXYForObjectFitCover(frontImg, e.clientX, e.clientY);
 
+  const pixel = ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
 
+  // 透過が完全0じゃない画像対策で少しゆるめてもOK: <30 とか
+  if (pixel[3] < 10) {
+    frontImg.style.transformOrigin = `${(x / frontImg.naturalWidth) * 100}% ${(y / frontImg.naturalHeight) * 100}%`;
+    frontImg.style.transition = 'transform 0.5s ease';
 
-
-frontImg.addEventListener('click', e=>{
-
-const rect=frontImg.getBoundingClientRect();
-
-const x=(e.clientX-rect.left)*(frontImg.naturalWidth/rect.width);
-
-const y=(e.clientY-rect.top)*(frontImg.naturalHeight/rect.height);
-
-const pixel=ctx.getImageData(Math.floor(x),Math.floor(y),1,1).data;
-
-if(pixel[3]===0){
-
-if(scaleStep===0){ scaleStep=1; frontImg.style.transformOrigin=`${(x/frontImg.naturalWidth)*100}% ${(y/frontImg.naturalHeight)*100}%`; frontImg.style.transition='transform 0.5s'; frontImg.style.transform='scale(2)'; backImg.style.filter='blur(8px)'; }
-
-else if(scaleStep===1){ scaleStep=2; frontImg.style.transform='scale(3.5)'; backImg.style.filter='blur(3px)'; }
-
-else if(scaleStep===2){ openStep4(); }
-
-}
-
+    if (scaleStep === 0) {
+      scaleStep = 1;
+      frontImg.style.transform = 'scale(2)';
+      backImg.style.filter = 'blur(8px)';
+    } else if (scaleStep === 1) {
+      scaleStep = 2;
+      frontImg.style.transform = 'scale(3.5)';
+      backImg.style.filter = 'blur(3px)';
+    } else {
+      openStep4();
+    }
+  }
 });
-
-
 
 // Step3 右上目アイコン
 
