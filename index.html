@@ -920,8 +920,10 @@ let canvas = document.createElement('canvas');
 let ctx = canvas.getContext('2d');
 let canvasReady = false;
 
-function getNaturalXYForObjectFitCover(imgEl, clientX, clientY) {
-  const rect = imgEl.getBoundingClientRect();
+let baseRect = null; // 拡大前のrectを保存
+
+
+function getNaturalXYForObjectFitCoverWithRect(imgEl, clientX, clientY, rect) {
   const nx = imgEl.naturalWidth;
   const ny = imgEl.naturalHeight;
 
@@ -944,6 +946,7 @@ function getNaturalXYForObjectFitCover(imgEl, clientX, clientY) {
   };
 }
 
+
 function prepareCanvas(img){
   canvas.width = img.naturalWidth;
   canvas.height = img.naturalHeight;
@@ -952,56 +955,81 @@ function prepareCanvas(img){
   canvasReady = true;
 }
 
-function openPeek(frontSrc, item){
-  const backSrc = backImages[Math.floor(Math.random()*backImages.length)];
+// openPeek関数内を修正
+function openPeek(frontSrc, item) {
+  const backSrc = backImages[Math.floor(Math.random() * backImages.length)];
   item.classList.add('transitioning');
 
-  setTimeout(()=>{
+  setTimeout(() => {
     backImg.src = backSrc;
-    frontImg.src = frontSrc;
-
     canvasReady = false;
-    frontImg.onload = () => prepareCanvas(frontImg);
-
+    baseRect = null;
     scaleStep = 0;
+
     showStep(3);
 
-    frontImg.style.transition = 'transform 0.3s';
+    // 初期化
+    frontImg.style.transition = 'none';
+    frontImg.style.transform = 'scale(1)';
     frontImg.style.transformOrigin = '50% 50%';
-    frontImg.style.transform = 'scale(1.05)';
     backImg.style.filter = 'blur(18px)';
+
+    frontImg.src = frontSrc;
+
+    frontImg.onload = () => {
+      prepareCanvas(frontImg);
+      // レイアウト確定を待つために少し遅延を入れる
+      setTimeout(() => {
+        baseRect = frontImg.getBoundingClientRect();
+        frontImg.style.transition = 'transform 0.5s ease-out';
+        // 最初の遊びを入れる場合はここ
+        frontImg.style.transform = 'scale(1.05)';
+      }, 100);
+    };
 
     item.classList.remove('transitioning');
   }, 350);
 }
 
-// ★ clickイベントはここ（定義の後）
+// クリックイベントの修正
 frontImg.addEventListener('click', (e) => {
-  if (!canvasReady) return;
+  if (!canvasReady || !baseRect) return;
 
-  const { x, y } = getNaturalXYForObjectFitCover(frontImg, e.clientX, e.clientY);
+  const { x, y } = getNaturalXYForObjectFitCoverWithRect(
+    frontImg,
+    e.clientX,
+    e.clientY,
+    baseRect
+  );
 
   const pixel = ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
+  const alpha = pixel[3]; // 0-255
 
-  // 透過が完全0じゃない画像対策で少しゆるめてもOK: <30 とか
-  if (pixel[3] < 10) {
-    frontImg.style.transformOrigin = `${(x / frontImg.naturalWidth) * 100}% ${(y / frontImg.naturalHeight) * 100}%`;
-    frontImg.style.transition = 'transform 0.5s ease';
+  // 透過部分（アルファ値が低い場所）をクリックしたか判定
+  if (alpha < 100) { 
+    // 拡大の基準点をクリック位置に設定
+    const originX = (x / frontImg.naturalWidth) * 100;
+    const originY = (y / frontImg.naturalHeight) * 100;
+    
+    frontImg.style.transformOrigin = `${originX}% ${originY}%`;
 
+    // 段階的に拡大
     if (scaleStep === 0) {
       scaleStep = 1;
-      frontImg.style.transform = 'scale(2)';
+      frontImg.style.transform = 'scale(2.5)';
       backImg.style.filter = 'blur(8px)';
     } else if (scaleStep === 1) {
       scaleStep = 2;
-      frontImg.style.transform = 'scale(3.5)';
+      frontImg.style.transform = 'scale(5)';
       backImg.style.filter = 'blur(3px)';
     } else {
       openStep4();
     }
+  } else {
+    // 透過していない（画像がある）部分を叩いた時のフィードバック（任意）
+    console.log("Not transparent");
   }
 });
-
 // Step3 右上目アイコン
 
 let eyeOpen=true;
@@ -1085,7 +1113,6 @@ function goStep3From4(){ showStep(3); }
 </script>
 
 <div id="fadeLayer"></div>
-
 </body>
 
 </html>
