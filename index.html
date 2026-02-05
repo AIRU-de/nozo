@@ -1,497 +1,978 @@
 <!DOCTYPE html>
+
 <html lang="ja">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
 <title>NOZO - Peek App</title>
+
 <script src="https://cdn.tailwindcss.com"></script>
+
 <script src="https://unpkg.com/lucide@latest"></script>
+
 <style>
+
 body, html { margin:0; padding:0; width:100%; height:100%; font-family:sans-serif; background:#000; overflow:hidden; }
+
 .view { display:none; position:absolute; inset:0; width:100%; height:100%; }
+
 .view.active { display:flex; justify-content:center; align-items:center; flex-direction:column; background:#f0f0f0; }
+
 button { cursor:pointer; }
 
+
+
 /* Step1 */
+
 #step1 .app-icon { font-size:60px; }
 
+
+
 .step1-logo {
-  width: 140px;           /* ロゴサイズ（調整OK） */
-  max-width: 60vw;
-  height: auto;
-  cursor: pointer;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+
+width: 140px; /* ロゴサイズ（調整OK） */
+
+max-width: 60vw;
+
+height: auto;
+
+cursor: pointer;
+
+transition: transform 0.3s ease, opacity 0.3s ease;
+
 }
+
+
 
 .step1-logo:active {
-  transform: scale(0.95);
-  opacity: 0.8;
+
+transform: scale(0.95);
+
+opacity: 0.8;
+
 }
+
+
 
 #step1.active .step1-logo {
-  animation: fadeIn 1s ease both;
+
+animation: fadeIn 1s ease both;
+
 }
+
+
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: scale(2);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+
+from {
+
+opacity: 0;
+
+transform: scale(2);
+
 }
+
+to {
+
+opacity: 1;
+
+transform: scale(1);
+
+}
+
+}
+
+
 
 /* Step2 ギャラリー */
+
 #step2.view.active {
-    background: #ffffff;
+
+background: #ffffff;
+
 }
+
+
 
 #step2 {
-   overflow: hidden; /* もしくはUIに合わせた高さ */
+
+overflow: hidden; /* もしくはUIに合わせた高さ */
+
 }
 
+
+
 #step2 .grid {
-  display: grid;
-  grid-template-columns:  repeat(2, 1fr);
-  gap: 16px;
-  padding: 16px;
-  overflow-y: auto;
-  flex: 1;
-  width: 100%;
-  box-sizing: border-box;
+
+display: grid;
+
+grid-template-columns: repeat(2, 1fr);
+
+gap: 16px;
+
+padding: 16px;
+
+overflow-y: auto;
+
+flex: 1;
+
+width: 100%;
+
+box-sizing: border-box;
+
 }
+
 .grid-item {
-  position: relative;
-  width: 100%;
-  padding-top: 210%; /* ← 縦長比率（1 : 1.5） */
-  border-radius: 15px;
-  background-size: cover;
-  background-position: center;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  will-change: transform;
-  pointer-events: auto;
+
+position: relative;
+
+width: 100%;
+
+padding-top: 210%; /* ← 縦長比率（1 : 1.5） */
+
+border-radius: 15px;
+
+background-size: cover;
+
+background-position: center;
+
+cursor: pointer;
+
+box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+
+transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+will-change: transform;
+
+pointer-events: auto;
+
 }
+
+
+
+
 
 
 
 .grid-item:active {
-    transform: scale(0.97);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+
+transform: scale(0.97);
+
+box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+
 }
+
+
 
 #searchInput:focus {
-    background: #eaeaea;
+
+background: #eaeaea;
+
 }
+
+
 
 .tag-scroll {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
+
+display: flex;
+
+gap: 6px;
+
+overflow-x: auto;
+
+padding-bottom: 2px;
+
 }
+
+
 
 .tag-chip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 
-  padding: 6px 10px;
-  background: rgba(0,0,0,0.12);
-  border-radius: 999px;
-  font-size: 12px;
-  white-space: nowrap;
+display: flex;
+
+align-items: center;
+
+gap: 6px;
+
+
+
+padding: 6px 10px;
+
+background: rgba(0,0,0,0.12);
+
+border-radius: 999px;
+
+font-size: 12px;
+
+white-space: nowrap;
+
 }
+
+
+
 
 
 .tag-chip button {
-  border: none;
-  background: none;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  opacity: 0.6;
+
+border: none;
+
+background: none;
+
+font-size: 14px;
+
+line-height: 1;
+
+cursor: pointer;
+
+opacity: 0.6;
+
 }
+
+
 
 .tag-chip button:hover {
-  opacity: 1;
+
+opacity: 1;
+
 }
 
+
+
 /* Step3 覗き込み */
-#step3 .peep-container { position:relative; width:90%; height:95%; border-radius: 20px; overflow:hidden; }
+
+#step3 .peep-container { position:relative; width:100%; height:100%; overflow:hidden; }
+
 .peep-back, .peep-front { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; transition:transform 0.3s, filter 0.3s; }
-.peep-back { filter:blur(10px); z-index:1; }
+
+.peep-back { filter:blur(15px); z-index:1; }
+
 .peep-front { z-index:2; cursor:pointer; }
+
 #step3 .eye-btn { position:absolute; top:12px; right:12px; width:50px; height:50px; border-radius:50%; background:#fff; display:flex; justify-content:center; align-items:center; z-index:20; }
+
 #step3 .back-btn { position:absolute; bottom:12px; left:12px; width:50px; height:50px; border-radius:50%; background:#fff; display:flex; justify-content:center; align-items:center; z-index:20; }
-// スマホ用：傾きパララックス
-window.addEventListener('deviceorientation', e => {
-  if (step !== 3) return;
 
-  const x = e.gamma / 3; // 左右
-  const y = e.beta / 6;  // 上下
-
-  backImg.style.transform =
-    `translate(${x}px, ${y}px) scale(1.05)`;
-});
 
 
 /* Step4 棚閲覧 */
+
 #step4 .shelf-container { position:relative; width:100%; height:100%; background:#000; display:flex; justify-content:center; align-items:center; overflow:hidden; }
+
 .shelf-back { position:absolute; width:100%; height:100%; object-fit:cover; }
+
 .label { position:absolute; padding:4px 8px; background:rgba(255,255,255,0.6); border-radius:6px; color:#000; font-size:12px; pointer-events:none; transition:opacity 0.3s; }
+
 #step4 .eye-btn, #step4 .back-btn { position:absolute; width:50px; height:50px; border-radius:50%; background:#fff; display:flex; justify-content:center; align-items:center; z-index:20; }
+
 #step4 .eye-btn { top:12px; right:12px; }
+
 #step4 .back-btn { bottom:12px; left:12px; }
 
+
+
 /* Step2 → Step3 遷移用 */
+
 .grid-item {
-  position: relative;
-  overflow: hidden;
+
+position: relative;
+
+overflow: hidden;
+
 }
+
+
 
 .grid-item::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0);
-  transition: background 0.4s ease;
+
+content: '';
+
+position: absolute;
+
+inset: 0;
+
+background: rgba(0,0,0,0);
+
+transition: background 0.4s ease;
+
 }
+
+
 
 .grid-item.transitioning {
-  transform: scale(1.08);
+
+transform: scale(1.08);
+
 }
+
+
 
 .grid-item.transitioning::after {
-  background: rgba(0,0,0,0.35);
+
+background: rgba(0,0,0,0.35);
+
 }
+
+
 
 #fadeLayer {
-  position: fixed;
-  inset: 0;
-  background: rgba(255,255,255,0.9);
-  backdrop-filter: blur(12px);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 999;
-  transition: opacity 0.5s ease;
+
+position: fixed;
+
+inset: 0;
+
+background: rgba(255,255,255,0.9);
+
+backdrop-filter: blur(12px);
+
+opacity: 0;
+
+pointer-events: none;
+
+z-index: 999;
+
+transition: opacity 0.5s ease;
+
 }
+
 #fadeLayer.active {
-  opacity: 1;
+
+opacity: 1;
+
 }
+
+
 
 #step2 {
-  transform: scale(1.03);
-  opacity: 0;
-  transition: transform 0.6s ease, opacity 0.6s ease;
+
+transform: scale(1.03);
+
+opacity: 0;
+
+transition: transform 0.6s ease, opacity 0.6s ease;
+
 }
+
+
 
 #step2.active {
-  transform: scale(1);
-  opacity: 1;
+
+transform: scale(1);
+
+opacity: 1;
+
 }
+
 /* Step2 Header Layout */
+
 #step2 .search-header {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 50;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.9) 0%,
-    rgba(255, 255, 255, 0.7) 70%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  backdrop-filter: blur;
+
+position: absolute;
+
+top: 0;
+
+left: 0;
+
+width: 100%;
+
+z-index: 50;
+
+padding: 16px;
+
+display: flex;
+
+flex-direction: column;
+
+gap: 12px;
+
+background: linear-gradient(
+
+to bottom,
+
+rgba(255, 255, 255, 0.9) 0%,
+
+rgba(255, 255, 255, 0.7) 70%,
+
+rgba(255, 255, 255, 0) 100%
+
+);
+
+backdrop-filter: blur(px);
+
 }
+
+
 
 .header-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
+
+display: flex;
+
+align-items: center;
+
+gap: 12px;
+
+width: 100%;
+
 }
+
+
 
 .header-logo {
-  height: 46px; /* ロゴのサイズを調整 */
-  width: auto;
-  object-fit: contain;
+
+height: 46px; /* ロゴのサイズを調整 */
+
+width: auto;
+
+object-fit: contain;
+
 }
+
+
 
 .search-wrap {
-  flex: 1;
-  position: relative;
-  display: flex;
-  align-items: center;
+
+flex: 1;
+
+position: relative;
+
+display: flex;
+
+align-items: center;
+
 }
+
+
 
 .search-icon {
-  position: absolute;
-  left: 12px;
-  width: 16px;
-  height: 16px;
-  color: rgba(0,0,0,0.4);
+
+position: absolute;
+
+left: 12px;
+
+width: 16px;
+
+height: 16px;
+
+color: rgba(0,0,0,0.4);
+
 }
+
+
 
 #searchInput {
-  width: 100%;
-  padding: 10px 16px 10px 38px;
-  border-radius: 20px;
-  border: 1px solid rgba(0,0,0,0.08);
-  background: rgba(0,0,0,0.05);
-  font-size: 16px;
-  transition: all 0.3s ease;
-  outline: none;
+
+width: 100%;
+
+padding: 10px 16px 10px 38px;
+
+border-radius: 20px;
+
+border: 1px solid rgba(0,0,0,0.08);
+
+background: rgba(0,0,0,0.05);
+
+font-size: 16px;
+
+transition: all 0.3s ease;
+
+outline: none;
+
 }
+
+
 
 #searchInput:focus {
-  background: #fff;
-  border-color: #000;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+
+background: #fff;
+
+border-color: #000;
+
+box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+
 }
+
+
 
 /* Tag Chips */
+
 .tag-scroll {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none; /* Firefox */
+
+display: flex;
+
+gap: 8px;
+
+overflow-x: auto;
+
+scrollbar-width: none; /* Firefox */
+
 }
+
 .tag-scroll::-webkit-scrollbar { display: none; } /* Chrome/Safari */
 
+
+
 .tag-chip {
-  padding: 4px 12px;
-  background: #000;
-  color: #fff;
-  border-radius: 100px;
-  font-size: 15px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  animation: popIn 0.3s ease-out;
+
+padding: 4px 12px;
+
+background: #000;
+
+color: #fff;
+
+border-radius: 100px;
+
+font-size: 15px;
+
+font-weight: 600;
+
+display: flex;
+
+align-items: center;
+
+gap: 6px;
+
+white-space: nowrap;
+
+animation: popIn 0.3s ease-out;
+
 }
+
+
 
 .tag-chip span {
-  opacity: 0.6;
-  cursor: pointer;
-  font-size: 14px;
+
+opacity: 0.6;
+
+cursor: pointer;
+
+font-size: 14px;
+
 }
+
+
 
 @keyframes popIn {
-  from { transform: scale(0.8); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+
+from { transform: scale(0.8); opacity: 0; }
+
+to { transform: scale(1); opacity: 1; }
+
 }
+
+
 
 /* グリッドとの余白調整 */
+
 #step2 .grid {
-  padding-top: 110px; /* ヘッダーの高さ分、中身を下げる */
+
+padding-top: 110px; /* ヘッダーの高さ分、中身を下げる */
+
 }
+
 </style>
+
 </head>
+
 <body>
 
+
+
 <!-- Step1: Start -->
+
 <div id="step1" class="view active">
-    <img
-      src="logo.png"
-      alt="NOZO logo"
-      class="step1-logo"
-      onclick="goStep2()"
-    >
+
+<img
+
+src="logo.png"
+
+alt="NOZO logo"
+
+class="step1-logo"
+
+onclick="goStep2()"
+
+>
+
 </div>
+
+
 
 <!-- Step2: Gallery -->
+
 <div id="step2" class="view">
-    <div class="search-header">
-    <div class="header-top">
-    <img src="logo.png" class="header-logo">
-  </div>
-      <!-- 検索欄 -->
-  <div class="search-wrap">
-    <input
-      type="text"
-      id="searchInput"
-      placeholder="Search doors..."
-      onkeydown="handleSearch(event)"
-    >
-  </div>
 
-  <!-- タグ -->
-  <div id="tagScroll" class="tag-scroll"></div>
+<div class="search-header">
+
+<div class="header-top">
+
+<img src="logo.png" class="header-logo">
+
 </div>
 
-    <div class="grid" id="gridContainer"></div>
+<!-- 検索欄 -->
+
+<div class="search-wrap">
+
+<input
+
+type="text"
+
+id="searchInput"
+
+placeholder="Search doors..."
+
+onkeydown="handleSearch(event)"
+
+>
+
 </div>
+
+
+
+<!-- タグ -->
+
+<div id="tagScroll" class="tag-scroll"></div>
+
+</div>
+
+
+
+<div class="grid" id="gridContainer"></div>
+
+</div>
+
+
 
 <!-- Step3: Peek -->
+
 <div id="step3" class="view">
-    <div class="peep-container">
-        <img id="backImg" class="peep-back">
-        <img id="frontImg" class="peep-front">
-        <div class="eye-btn" onclick="toggleEye()"><img id="eyeIcon" src="open.jpg" style="width:28px;height:28px;border-radius:50%;"></div>
-        <div class="back-btn" onclick="goStep2()">←</div>
-    </div>
+
+<div class="peep-container">
+
+<img id="backImg" class="peep-back">
+
+<img id="frontImg" class="peep-front">
+
+<div class="eye-btn" onclick="toggleEye()"><img id="eyeIcon" src="open.jpg" style="width:28px;height:28px;border-radius:50%;"></div>
+
+<div class="back-btn" onclick="goStep2()">←</div>
+
 </div>
 
-<!-- Step4: Shelf -->
-<div id="step4" class="view">
-    <div class="shelf-container">
-        <img id="shelfBack" class="shelf-back">
-        <div class="eye-btn" onclick="toggleEyeStep4()"><img id="eyeIcon4" src="open.jpg" style="width:28px;height:28px;border-radius:50%;"></div>
-        <div class="back-btn" onclick="goStep3From4()">←</div>
-    </div>
 </div>
+
+
+
+<!-- Step4: Shelf -->
+
+<div id="step4" class="view">
+
+<div class="shelf-container">
+
+<img id="shelfBack" class="shelf-back">
+
+<div class="eye-btn" onclick="toggleEyeStep4()"><img id="eyeIcon4" src="open.jpg" style="width:28px;height:28px;border-radius:50%;"></div>
+
+<div class="back-btn" onclick="goStep3From4()">←</div>
+
+</div>
+
+</div>
+
+
 
 <script>
 
-  const preloadImages = (sources) => {
-  return Promise.all(
-    sources.map(src => {
-      return new Promise(resolve => {
-        const img = new Image();
-        img.src = src;
-        img.onload = resolve;
-        img.onerror = resolve;
-      });
-    })
-  );
+
+
+const preloadImages = (sources) => {
+
+return Promise.all(
+
+sources.map(src => {
+
+return new Promise(resolve => {
+
+const img = new Image();
+
+img.src = src;
+
+img.onload = resolve;
+
+img.onerror = resolve;
+
+});
+
+})
+
+);
+
 };
+
+
 
 let step = 1;
 
+
+
 const frontImages = [];
+
 for (let i = 1; i <= 9; i++) {
-  frontImages.push(`front${i}.png`);
+
+frontImages.push(`front${i}.png`);
+
 }
+
+
 
 const imageSources = [...frontImages]; // 無限スクロール用
+
 const backImages = ['back1.png','back2.png','back3.png'];
 
+
+
 // Step切替
+
 function showStep(n){
-    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-    document.getElementById('step'+n).classList.add('active');
-    step=n;
+
+document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+
+document.getElementById('step'+n).classList.add('active');
+
+step=n;
+
 }
+
+
 
 async function goStep2(){
-  const logo = document.querySelector('.step1-logo');
-  const fade = document.getElementById('fadeLayer');
 
-  // ロゴ拡大
-  logo.style.transition = 'transform 0.6s ease';
-  logo.style.transform = 'scale(6)';
+const logo = document.querySelector('.step1-logo');
 
-  // 白ブラーON
-  fade.classList.add('active');
+const fade = document.getElementById('fadeLayer');
 
-  // front画像を先に全部読む
-  await preloadImages(frontImages);
 
-  // Step2表示
-  showStep(2);
 
-  // 少しだけ待ってから解除（体感なめらか）
-  setTimeout(()=>{
-    fade.classList.remove('active');
-    logo.style.transform = 'scale(1)';
-  }, 200);
+// ロゴ拡大
+
+logo.style.transition = 'transform 0.6s ease';
+
+logo.style.transform = 'scale(6)';
+
+
+
+// 白ブラーON
+
+fade.classList.add('active');
+
+
+
+// front画像を先に全部読む
+
+await preloadImages(frontImages);
+
+
+
+// Step2表示
+
+showStep(2);
+
+
+
+// 少しだけ待ってから解除（体感なめらか）
+
+setTimeout(()=>{
+
+fade.classList.remove('active');
+
+logo.style.transform = 'scale(1)';
+
+}, 200);
+
 }
+
+
+
+
 
 
 
 // Step2 ギャラリー
 
+
+
 const gridContainer=document.getElementById('gridContainer');
 
+
+
 const tagScroll=document.getElementById('tagScroll');
+
 function handleSearch(e) {
-  if (e.key !== 'Enter') return;
 
-  const value = e.target.value.trim();
-  if (!value) return;
+if (e.key !== 'Enter') return;
 
-  const tag = document.createElement('div');
-  tag.className = 'tag-chip';
 
-  const text = document.createElement('span');
-  text.textContent = value;
 
-  const close = document.createElement('button');
-  close.textContent = '×';
-  close.onclick = () => tag.remove();
+const value = e.target.value.trim();
 
-  tag.appendChild(text);
-  tag.appendChild(close);
+if (!value) return;
 
-  tagScroll.appendChild(tag);
-  e.target.value = '';
+
+
+const tag = document.createElement('div');
+
+tag.className = 'tag-chip';
+
+
+
+const text = document.createElement('span');
+
+text.textContent = value;
+
+
+
+const close = document.createElement('button');
+
+close.textContent = '×';
+
+close.onclick = () => tag.remove();
+
+
+
+tag.appendChild(text);
+
+tag.appendChild(close);
+
+
+
+tagScroll.appendChild(tag);
+
+e.target.value = '';
+
 }
+
+
 
 function shuffle(array) {
-  return array.slice().sort(() => Math.random() - 0.5);
+
+return array.slice().sort(() => Math.random() - 0.5);
+
 }
+
+
 
 const grid = document.getElementById("gridContainer");
+
 grid.addEventListener("scroll", () => {
-  if (grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 300) {
-    appendImages();
-    appendImages();
-    appendImages(); // ← 3回呼ぶ
 
-  }
-});
-function appendImages() {
-  const shuffled = shuffle(imageSources);
+if (grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 300) {
 
-  shuffled.forEach(src => {
-    const div = document.createElement("div");
-    div.className = "grid-item";
-    div.style.backgroundImage = `url(${src})`;
-    div.onclick = (e) => openPeek(src, e.currentTarget);
-    grid.appendChild(div);
-  });
+appendImages();
+
+appendImages();
+
+appendImages(); // ← 3回呼ぶ
+
+
+
 }
 
-appendImages();
-appendImages();
-
-// Step3
-const frontImg=document.getElementById('frontImg');
-const backImg=document.getElementById('backImg');
-
-document.getElementById('step3').addEventListener('mousemove', e=>{
-  const x = (e.clientX / window.innerWidth - 0.5) * 10;
-  const y = (e.clientY / window.innerHeight - 0.5) * 10;
-
-  backImg.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
 });
 
+function appendImages() {
+
+const shuffled = shuffle(imageSources);
+
+
+
+shuffled.forEach(src => {
+
+const div = document.createElement("div");
+
+div.className = "grid-item";
+
+div.style.backgroundImage = `url(${src})`;
+
+div.onclick = (e) => openPeek(src, e.currentTarget);
+
+grid.appendChild(div);
+
+});
+
+}
+
+
+
+appendImages();
+
+appendImages();
+
+
+
+// Step3
+
+const frontImg=document.getElementById('frontImg');
+
+const backImg=document.getElementById('backImg');
+
+
+
+document.getElementById('step3').addEventListener('mousemove', e=>{
+
+const x = (e.clientX / window.innerWidth - 0.5) * 10;
+
+const y = (e.clientY / window.innerHeight - 0.5) * 10;
+
+
+
+backImg.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
+
+});
+
+
+
 let scaleStep=0;
+
 let canvas=document.createElement('canvas');
+
 let ctx=canvas.getContext('2d');
+
 function prepareCanvas(img){ canvas.width=img.naturalWidth; canvas.height=img.naturalHeight; ctx.drawImage(img,0,0,canvas.width,canvas.height); }
 
-function openPeek(frontSrc, item){
+
+
+async function openPeek(frontSrc, item){
   const backSrc = backImages[Math.floor(Math.random()*backImages.length)];
 
   item.classList.add('transitioning');
 
-  setTimeout(()=>{
-    backImg.src = backSrc;
-    frontImg.src = frontSrc;
-    frontImg.onload = () => prepareCanvas(frontImg);
+  // クリック直後に step3 に行かず、画像の decode を待つ（canvas更新を確実にする）
+  backImg.src = backSrc;
 
+  // いったん onload を外す（前回のハンドラが残ってると事故る）
+  frontImg.onload = null;
+  frontImg.onerror = null;
+
+  // 画像差し替え
+  frontImg.src = frontSrc;
+
+  try {
+    // ここが重要：キャッシュでも確実に「読み込み完了」を待てる
+    if (frontImg.decode) await frontImg.decode();
+    // decode が無い環境用フォールバック
+    if (!frontImg.naturalWidth) await new Promise(res => frontImg.onload = res);
+  } catch(e) {
+    // decode失敗しても進める（canvas判定は効かない可能性はある）
+  }
+
+  // ✅ 必ず canvas を更新
+  prepareCanvas(frontImg);
+
+  // 画面遷移
+  setTimeout(()=>{
     scaleStep = 0;
     showStep(3);
 
@@ -499,63 +980,122 @@ function openPeek(frontSrc, item){
     backImg.style.filter = 'blur(18px)';
 
     item.classList.remove('transitioning');
-  }, 350);
+  }, 150);
 }
+
+
+
+
 
 
 frontImg.addEventListener('click', e=>{
-    const rect=frontImg.getBoundingClientRect();
-    const x=(e.clientX-rect.left)*(frontImg.naturalWidth/rect.width);
-    const y=(e.clientY-rect.top)*(frontImg.naturalHeight/rect.height);
-    const pixel=ctx.getImageData(Math.floor(x),Math.floor(y),1,1).data;
-    if(pixel[3]===0){
-        if(scaleStep===0){ scaleStep=1; frontImg.style.transformOrigin=`${(x/frontImg.naturalWidth)*100}% ${(y/frontImg.naturalHeight)*100}%`; frontImg.style.transition='transform 0.5s'; frontImg.style.transform='scale(2)'; backImg.style.filter='blur(8px)'; }
-        else if(scaleStep===1){ scaleStep=2; frontImg.style.transform='scale(3.5)'; backImg.style.filter='blur(3px)'; }
-        else if(scaleStep===2){ openStep4(); }
-    }
-});
 
-// Step3 右上目アイコン
-let eyeOpen=true;
-function toggleEye(){ eyeOpen=!eyeOpen; document.getElementById('eyeIcon').src=eyeOpen?'open.jpg':'close.jpg'; }
+const rect=frontImg.getBoundingClientRect();
 
-// Step4
-const shelfBack=document.getElementById('shelfBack');
-function openStep4(){
-  // Step3 → Step4 没入遷移
-  frontImg.style.transition = 'transform 0.6s ease';
-  frontImg.style.transform = 'scale(6)';
+const x=(e.clientX-rect.left)*(frontImg.naturalWidth/rect.width);
 
-  backImg.style.transition = 'filter 0.6s ease';
-  backImg.style.filter = 'blur(0px)';
+const y=(e.clientY-rect.top)*(frontImg.naturalHeight/rect.height);
 
-  setTimeout(()=>{
-    shelfBack.src = backImg.src;
-    showStep(4);
+const pixel=ctx.getImageData(Math.floor(x),Math.floor(y),1,1).data;
 
-    // 戻ってきた時用にリセット
-    frontImg.style.transform = 'scale(1)';
-    backImg.style.filter = 'blur(15px)';
-  }, 600);
+if(pixel[3]===0){
 
-    const backSrc=backImg.src; shelfBack.src=backSrc;
+if(scaleStep===0){ scaleStep=1; frontImg.style.transformOrigin=`${(x/frontImg.naturalWidth)*100}% ${(y/frontImg.naturalHeight)*100}%`; frontImg.style.transition='transform 0.5s'; frontImg.style.transform='scale(2)'; backImg.style.filter='blur(8px)'; }
+
+else if(scaleStep===1){ scaleStep=2; frontImg.style.transform='scale(3.5)'; backImg.style.filter='blur(3px)'; }
+
+else if(scaleStep===2){ openStep4(); }
+
 }
 
-// Step4 目アイコン
-let eyeOpen4=true;
-function toggleEyeStep4(){ eyeOpen4=!eyeOpen4; document.getElementById('eyeIcon4').src=eyeOpen4?'open.jpg':'close.jpg'; }
-
-// Step4 タップでラベル
-document.getElementById('step4').addEventListener('click',e=>{
-    const label=document.createElement('div');
-    label.className='label'; label.style.left=e.clientX+'px'; label.style.top=e.clientY+'px';
-    label.textContent='作品名 / movie';
-    document.getElementById('step4').appendChild(label);
-    setTimeout(()=>label.remove(),2000);
 });
 
+
+
+// Step3 右上目アイコン
+
+let eyeOpen=true;
+
+function toggleEye(){ eyeOpen=!eyeOpen; document.getElementById('eyeIcon').src=eyeOpen?'open.jpg':'close.jpg'; }
+
+
+
+// Step4
+
+const shelfBack=document.getElementById('shelfBack');
+
+function openStep4(){
+
+// Step3 → Step4 没入遷移
+
+frontImg.style.transition = 'transform 0.6s ease';
+
+frontImg.style.transform = 'scale(6)';
+
+
+
+backImg.style.transition = 'filter 0.6s ease';
+
+backImg.style.filter = 'blur(0px)';
+
+
+
+setTimeout(()=>{
+
+shelfBack.src = backImg.src;
+
+showStep(4);
+
+
+
+// 戻ってきた時用にリセット
+
+frontImg.style.transform = 'scale(1)';
+
+backImg.style.filter = 'blur(15px)';
+
+}, 600);
+
+
+
+const backSrc=backImg.src; shelfBack.src=backSrc;
+
+}
+
+
+
+// Step4 目アイコン
+
+let eyeOpen4=true;
+
+function toggleEyeStep4(){ eyeOpen4=!eyeOpen4; document.getElementById('eyeIcon4').src=eyeOpen4?'open.jpg':'close.jpg'; }
+
+
+
+// Step4 タップでラベル
+
+document.getElementById('step4').addEventListener('click',e=>{
+
+const label=document.createElement('div');
+
+label.className='label'; label.style.left=e.clientX+'px'; label.style.top=e.clientY+'px';
+
+label.textContent='作品名 / movie';
+
+document.getElementById('step4').appendChild(label);
+
+setTimeout(()=>label.remove(),2000);
+
+});
+
+
+
 function goStep3From4(){ showStep(3); }
+
 </script>
+
 <div id="fadeLayer"></div>
+
 </body>
+
 </html>
